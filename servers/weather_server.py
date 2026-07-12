@@ -1,6 +1,6 @@
 from mcp.server.fastmcp import FastMCP
 
-from weather import get_weather
+from services.weather_services import get_weather
 
 mcp = FastMCP("Weather Server")
 

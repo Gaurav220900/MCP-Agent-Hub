@@ -25,5 +25,14 @@
         "salary": 2000000,
         "leave_balance": 15,
         "manager": "Sarah Wilson"
+    },
+    {
+        "id": 104,
+        "name": "Alice Johnson",
+        "department": "Engineering",
+        "designation": "Manager",
+        "salary": 5000000,
+        "leave_balance": 22,
+        "manager": "Mj Johnson"
     }
 ]

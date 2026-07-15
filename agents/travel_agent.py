@@ -1,8 +1,18 @@
 import asyncio
 
 from agents.base_agent import BaseAgent
+from registry.decorators import register_agent
 
-
+@register_agent(
+    name="travel",
+    description="Handles weather and travel related queries.",
+    capabilities=[
+        "weather",
+        "temperature",
+        "forecast",
+        "humidity"
+    ]
+)
 class TravelAgent(BaseAgent):
 
     def __init__(self):

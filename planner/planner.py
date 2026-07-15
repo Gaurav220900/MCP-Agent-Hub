@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 
 from planner.schema import Plan
+from registry.agent_registry import agent_registry
 
 load_dotenv()
 
@@ -18,55 +19,73 @@ class Planner:
 
         self.llm = llm.with_structured_output(Plan)
 
-        self.system_prompt = """
+    def _build_system_prompt(self) -> str:
+        """
+        Build the planner prompt dynamically from all registered agents.
+        """
+
+        prompt = """
 You are an AI Planner.
 
-Your job is NOT to answer questions.
+Your job is NOT to answer the user's question.
 
-Your job is ONLY to break the user's request into tasks.
+Your ONLY responsibility is to break the user's request into one or more tasks.
 
-Available Agents
+Each task must be assigned to exactly one of the available agents.
 
-1. hr
-Handles:
-- employees
-- salary
-- leave
-- manager
-- department
-- designation
+Available Agents:
 
-2. travel
-Handles:
-- weather
-- forecast
-- humidity
-- temperature
-
-3. finance
-Handles:
-- invoices
-- expenses
-- budget
-
-Rules
-
-Return ONLY the tasks.
-
-Do not answer the question.
 """
 
-    async def create_plan(self, question: str):
+        for metadata in agent_registry.all_metadata():
+
+            prompt += f"""
+Agent: {metadata.name}
+
+Description:
+{metadata.description}
+
+Capabilities:
+{", ".join(metadata.capabilities)}
+
+"""
+
+        prompt += """
+
+Rules:
+
+1. Return ONLY structured tasks.
+2. Do NOT answer the question.
+3. Break compound questions into multiple tasks.
+4. Each task should contain only one objective.
+5. Use only the available agents listed above.
+"""
+
+        return prompt
+
+    async def create_plan(self, question: str, conversation_history: str = ""):
+
+        system_prompt = self._build_system_prompt()
 
         plan = await self.llm.ainvoke(
             [
                 {
                     "role": "system",
-                    "content": self.system_prompt
+                    "content": system_prompt
                 },
                 {
                     "role": "user",
-                    "content": question
+                    "content": f"""
+                        Conversation History
+
+                        {conversation_history}
+
+                        --------------------------
+
+                        Current Question
+
+                        {question}
+                        """
                 }
             ]
         )

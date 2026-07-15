@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Type
 
 from agents.base_agent import BaseAgent
 
@@ -8,4 +9,5 @@ class AgentMetadata:
     name: str
     description: str
     capabilities: list[str]
-    instance: BaseAgent
+    agent_class: Type[BaseAgent]
+    instance: BaseAgent | None = None

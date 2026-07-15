@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from typing import Literal
 
 class Task(BaseModel):
-    agent: Literal["hr", "travel", "finance"]
+    agent: str
     task: str
 
 

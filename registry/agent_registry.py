@@ -1,3 +1,4 @@
+from importlib import metadata
 from typing import Dict
 
 from agents.base_agent import BaseAgent
@@ -13,9 +14,14 @@ class AgentRegistry:
     def register(self, metadata: AgentMetadata):
         self._agents[metadata.name] = metadata
 
-    def get(self, name: str):
+    def get_instance(self, name: str):
 
-        return self._agents.get(name)
+        metadata = self._agents[name]
+
+        if metadata.instance is None:
+            metadata.instance = metadata.agent_class()
+
+        return metadata.instance
 
     def get_metadata(self, name: str):
 

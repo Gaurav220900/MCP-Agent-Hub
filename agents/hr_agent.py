@@ -5,11 +5,14 @@ from registry.decorators import register_agent
 
 @register_agent(
     name="hr",
-    description="Handles HR requests",
+    description="Handles employee information, salary, leave balance and managers.",
     capabilities=[
+        "employee",
         "salary",
+        "leave",
         "manager",
-        "leave"
+        "department",
+        "designation"
     ]
 )
 
